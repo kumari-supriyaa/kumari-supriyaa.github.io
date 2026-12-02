@@ -460,7 +460,7 @@ export class Engine {
     const w = window.innerWidth
     const h = window.innerHeight
     const mobile = Math.min(w, h) < 600
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.75 : 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2))
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.pointMat.uniforms.uPx.value =
@@ -493,7 +493,7 @@ export class Engine {
     const H = window.innerHeight
     const aspect = W / H
     const portrait = !this.landMq.matches
-    if (this.frameN++ % 15 === 0) this.measure()
+    if (this.frameN++ % 30 === 0) this.measure()
 
     // --- stage weights
     const hero = 1 - sm(-0.6, -0.05, k)
@@ -641,9 +641,9 @@ export class Engine {
     let cx: number, cy: number, aw: number, ah: number
     if (portrait) {
       // fit the graph into the free band between the header and the text below it
-      const top = mix(118, 70, hero)
+      const top = mix(124, 70, hero)
       const heroB = this.safeHero > 0 ? this.safeHero : H * 0.56
-      const cardB = this.safeCard > 0 ? this.safeCard : H * 0.6
+      const cardB = this.safeCard > 0 ? this.safeCard + 28 : H * 0.6
       const bottom = Math.max(top + H * 0.25, mix(cardB, heroB, hero) - 6)
       cx = 0.5
       cy = (top + bottom) / 2 / H

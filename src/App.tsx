@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Engine, type Stats } from './three/Engine'
-import { useSlideNav, useStoryK } from './lib/hooks'
+import { useSlideNav, useStageSnap, useStoryK } from './lib/hooks'
 import Loader from './components/Loader'
 import Header from './components/Header'
 import Hero from './components/Hero'
@@ -19,6 +19,7 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null)
   const k = useStoryK()
   useSlideNav()
+  useStageSnap()
 
   useEffect(() => {
     if (!canvas.current) return

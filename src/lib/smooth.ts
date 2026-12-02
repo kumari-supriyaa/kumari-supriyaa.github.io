@@ -42,12 +42,20 @@ export function initSmooth() {
 }
 
 /** Where the page is heading (mid-animation) — so repeated next/prev presses chain correctly. */
-export const scrollTarget = () => (lenis && lenis.isScrolling ? lenis.targetScroll : window.scrollY)
+export const scrollTarget = () => (lenis?.isScrolling === 'smooth' ? lenis.targetScroll : window.scrollY)
+
+/** True while a programmatic glide or eased wheel scroll is still moving. */
+export const isGliding = () => lenis?.isScrolling === 'smooth'
+
+/** Increments on every programmatic glide, so gesture logic can tell its own moves apart. */
+let glides = 0
+export const glideCount = () => glides
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 4)
 
 /** Smoothly scroll to a y offset (or element). Falls back to native scrolling. */
 export function smoothTo(target: number | HTMLElement, opts: { offset?: number; duration?: number } = {}) {
+  glides++
   const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + (opts.offset ?? 0)
   if (lenis) {
     const dist = Math.abs(top - window.scrollY)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { go, stops, storyK, type Stop } from './story'
+import { go, scrollForStage, STAGES, stops, storyK, type Stop } from './story'
+import { glideCount, isGliding, smoothTo } from './smooth'
 import { nav, stages } from './data'
 
 /** Story position, updated once per animation frame while scrolling. */
@@ -151,4 +152,66 @@ export function useInView<T extends HTMLElement>(ref: React.RefObject<T>, margin
     return () => io.disconnect()
   }, [ref, seen, margin])
   return seen
+}
+
+/**
+ * Inside the six-stage act, settle on the nearest stage once scrolling comes to rest,
+ * so each view lands cleanly instead of stopping half-way between two.
+ */
+export function useStageSnap() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let idle = 0
+    let touching = false
+    let kStart: number | null = null // where this gesture began
+    let g0 = 0
+    const begin = () => {
+      kStart = storyK()
+      g0 = glideCount()
+    }
+    const check = () => {
+      if (touching || isGliding() || document.body.classList.contains('locked')) return
+      const k = storyK()
+      // after a button / swipe / key glide, just settle on the nearest stage
+      const from = kStart !== null && glideCount() === g0 ? kStart : k
+      kStart = null
+      if (k < 0.15 || k > STAGES - 0.35) return // let people leave the act freely at both ends
+      const base = Math.max(0, Math.min(STAGES - 1, Math.round(from - 0.4)))
+      const moved = k - from
+      // a deliberate move (≈12% of a stage) goes to the next stage that way; a nudge settles back
+      let i = Math.round(k - 0.4)
+      if (Math.abs(moved) > 0.12) i = base + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved)))
+      i = Math.max(0, Math.min(STAGES - 1, i))
+      const y = scrollForStage(i)
+      const d = Math.abs(y - window.scrollY)
+      if (d > 6 && d < window.innerHeight * 1.2) smoothTo(y, { duration: 0.6 })
+    }
+    const arm = () => {
+      if (kStart === null && !isGliding()) begin()
+      clearTimeout(idle)
+      idle = window.setTimeout(check, 170)
+    }
+    const ts = () => {
+      touching = true
+      clearTimeout(idle)
+      if (kStart === null) begin()
+    }
+    const te = (e: TouchEvent) => {
+      if (e.touches.length === 0) {
+        touching = false
+        arm()
+      }
+    }
+    window.addEventListener('scroll', arm, { passive: true })
+    window.addEventListener('touchstart', ts, { passive: true })
+    window.addEventListener('touchend', te, { passive: true })
+    window.addEventListener('touchcancel', te, { passive: true })
+    return () => {
+      clearTimeout(idle)
+      window.removeEventListener('scroll', arm)
+      window.removeEventListener('touchstart', ts)
+      window.removeEventListener('touchend', te)
+      window.removeEventListener('touchcancel', te)
+    }
+  }, [])
 }

@@ -132,7 +132,7 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
 
   return (
     <section id="lifecycle" aria-label="The access lifecycle" className="pointer-events-none relative" style={{ height: `${STAGES * 85 + 100}vh` }}>
-      <div className={`sticky top-0 h-[100svh] overflow-hidden transition-opacity duration-500 ${fade}`}>
+      <div className={`stage-h sticky top-0 overflow-hidden transition-opacity duration-500 ${fade}`}>
         {/* ---------- wide / landscape ---------- */}
         <div className="absolute left-[5vw] top-1/2 hidden w-[min(33rem,40vw)] -translate-y-1/2 land:block">
           <div className="mono-kicker mb-5 flex items-center gap-3 short:mb-2">
@@ -163,21 +163,21 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
         <div className="absolute inset-x-0 top-0 px-4 pt-[calc(env(safe-area-inset-top)+4.25rem)] sm:px-6 land:hidden">
           <StepScroller cur={cur} k={k} />
         </div>
-        <div className="absolute inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:px-6 land:hidden">
-          <div data-safe="card" className="glass mx-auto max-w-xl rounded-2xl p-4 sm:p-6">
-            <div className="mono-kicker flex items-center gap-2">
-              <span className="text-mint">0{cur + 1}</span>
-              <span className="text-fog/50">/ 0{STAGES}</span>
-              <span className="text-bone">{s.verb}</span>
-            </div>
+        <div className="absolute inset-x-0 bottom-0 land:hidden">
+          {/* see-through panel: the graph fades into it instead of sitting behind a box */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[-5.5rem] bg-gradient-to-t from-void from-55% via-void/80 to-transparent" />
+          <div
+            data-safe="card"
+            className="relative mx-auto max-w-xl px-5 pb-[calc(env(safe-area-inset-bottom)+4.75rem)] sm:px-8"
+          >
             <div key={s.key} className="rise">
-              <h2 className="mt-2 font-serif text-[clamp(1.65rem,7vw,2.6rem)] leading-[1.02]">{s.title}</h2>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-fog sm:text-[15px]">{s.body}</p>
-              <div className="mt-3 inline-flex rounded-full border border-white/10 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
+              <h2 className="font-serif text-[clamp(1.6rem,7.2vw,2.6rem)] leading-[1.02]">{s.title}</h2>
+              <p className="mt-2 text-[13.5px] leading-[1.55] text-fog sm:text-[15px]">{s.body}</p>
+              <div className="mt-3 inline-flex rounded-full border border-amber/25 bg-amber/[0.06] px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
                 {s.tag}
               </div>
             </div>
-            <div className="mt-3 border-t border-white/10 pt-3">
+            <div className="mt-4 border-t border-white/10 pt-3">
               <Hud stats={stats} compact />
             </div>
           </div>
