@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --hdr: 64px;
+}
+
+html {
+  background: #06080d;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--hdr);
+  scroll-behavior: smooth;
+  overscroll-behavior-x: none;
+}
+body {
+  @apply bg-void text-bone font-sans antialiased;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+body.locked {
+  overflow: hidden;
+}
+body.grabbing,
+body.grabbing * {
+  cursor: grabbing !important;
+}
+::selection {
+  background: #6ff2c1;
+  color: #06080d;
+}
+:focus-visible {
+  outline: 2px solid #6ff2c1;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  /* vertical scroll stays native; horizontal swipes and pinches are ours */
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.vignette {
+  background: radial-gradient(120% 90% at 60% 50%, transparent 40%, rgba(6, 8, 13, 0.75) 100%);
+}
+.scanlines {
+  background-image: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
+
+.glass {
+  background: rgba(11, 15, 23, 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(233, 230, 222, 0.09);
+}
+
+.label-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  touch-action: pan-y;
+}
+
+.mono-kicker {
+  @apply font-mono text-[11px] uppercase tracking-[0.18em] text-fog;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: '▍';
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+  color: #6ff2c1;
+}
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ping::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ping 1.8s ease-out infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
