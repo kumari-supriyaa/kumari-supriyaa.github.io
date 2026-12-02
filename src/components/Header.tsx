@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { nav, person } from '../lib/data'
+import { smoothTo } from '../lib/smooth'
 
 const links = nav.filter((n) => n.id !== 'top' && n.id !== 'lifecycle')
 
@@ -96,12 +97,17 @@ export default function Header({ k }: { k: number }) {
             ×
           </button>
         </div>
-        <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-6" aria-label="Sections">
+        <nav className="flex flex-1 flex-col justify-center gap-1 overflow-y-auto px-6" aria-label="Sections" data-lenis-prevent>
           {nav.map((l, i) => (
             <a
               key={l.id}
               href={`#${l.id}`}
-              onClick={() => setOpen(false)}
+              onClick={(e) => {
+                e.preventDefault()
+                setOpen(false)
+                const el = document.getElementById(l.id)
+                requestAnimationFrame(() => smoothTo(el ?? 0))
+              }}
               className="group flex items-baseline gap-4 border-b border-white/5 py-3 font-serif text-[clamp(2rem,9vw,3.5rem)] leading-none"
             >
               <span className="font-mono text-[11px] text-fog">{String(i).padStart(2, '0')}</span>

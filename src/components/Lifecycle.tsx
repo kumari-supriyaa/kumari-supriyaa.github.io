@@ -1,17 +1,19 @@
+import { useEffect, useRef } from 'react'
 import { stages } from '../lib/data'
 import { scrollForStage, STAGES } from '../lib/story'
 import type { Stats } from '../three/Engine'
+import { smoothTo } from '../lib/smooth'
 
-const toStage = (i: number) => window.scrollTo({ top: scrollForStage(i), behavior: 'smooth' })
+const toStage = (i: number) => smoothTo(scrollForStage(i))
 
 function Stepper({ cur, k, vertical }: { cur: number; k: number; vertical?: boolean }) {
   return (
-    <ol className={vertical ? 'flex flex-col gap-1' : 'flex gap-1.5'} aria-label="Lifecycle stages">
+    <ol className={vertical ? 'flex flex-col gap-1' : 'flex gap-4'} aria-label="Lifecycle stages">
       {stages.map((s, i) => {
         const fill = Math.max(0, Math.min(1, k - i))
         const on = i === cur
         return (
-          <li key={s.key} className={vertical ? '' : 'min-w-0 flex-1'}>
+          <li key={s.key} data-step={i} className={vertical ? '' : 'shrink-0'}>
             <button
               type="button"
               onClick={() => toStage(i)}
@@ -34,10 +36,13 @@ function Stepper({ cur, k, vertical }: { cur: number; k: number; vertical?: bool
                 </>
               ) : (
                 <>
-                  <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/10">
+                  <span className={`flex items-baseline gap-1.5 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.14em] ${on ? 'text-bone' : 'text-fog/60'}`}>
+                    <span className={on ? 'text-mint' : ''}>0{i + 1}</span>
+                    {s.verb}
+                  </span>
+                  <span className="relative mt-1.5 block h-[2px] overflow-hidden rounded-full bg-white/10">
                     <span className="absolute inset-y-0 left-0 rounded-full bg-mint" style={{ width: `${fill * 100}%` }} />
                   </span>
-                  <span className="sr-only">{s.verb}</span>
                 </>
               )}
             </button>
@@ -45,6 +50,32 @@ function Stepper({ cur, k, vertical }: { cur: number; k: number; vertical?: bool
         )
       })}
     </ol>
+  )
+}
+
+function StepScroller({ cur, k }: { cur: number; k: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = ref.current
+    const el = box?.querySelector<HTMLElement>(`[data-step="${cur}"]`)
+    if (!box || !el) return
+    box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' })
+  }, [cur])
+  return (
+    <div className="pointer-events-auto mx-auto max-w-xl">
+      <div className="mono-kicker mb-2 flex items-center gap-2 text-[10px]">
+        Access lifecycle <span className="text-mint">0{cur + 1}</span>
+        <span className="text-fog/50">/ 0{STAGES}</span>
+      </div>
+      <div
+        ref={ref}
+        className="no-scrollbar -mx-4 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
+        data-noswipe
+        data-lenis-prevent
+      >
+        <Stepper cur={cur} k={k} />
+      </div>
+    </div>
   )
 }
 
@@ -80,7 +111,7 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
     <div className="pointer-events-auto flex items-center gap-2">
       <button
         type="button"
-        onClick={() => (cur === 0 ? window.scrollTo({ top: 0, behavior: 'smooth' }) : toStage(cur - 1))}
+        onClick={() => (cur === 0 ? smoothTo(0) : toStage(cur - 1))}
         className="h-10 rounded-full border border-white/15 px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-fog transition-colors hover:border-mint hover:text-mint"
       >
         ← Prev
@@ -89,7 +120,7 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
         type="button"
         onClick={() =>
           cur === STAGES - 1
-            ? document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+            ? smoothTo(document.getElementById('about') ?? 0)
             : toStage(cur + 1)
         }
         className="h-10 rounded-full bg-bone px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-void transition-colors hover:bg-mint"
@@ -130,9 +161,7 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
 
         {/* ---------- portrait / narrow ---------- */}
         <div className="absolute inset-x-0 top-0 px-4 pt-[calc(env(safe-area-inset-top)+4.25rem)] sm:px-6 land:hidden">
-          <div className="pointer-events-auto mx-auto max-w-xl" data-noswipe>
-            <Stepper cur={cur} k={k} />
-          </div>
+          <StepScroller cur={cur} k={k} />
         </div>
         <div className="absolute inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] sm:px-6 land:hidden">
           <div data-safe="card" className="glass mx-auto max-w-xl rounded-2xl p-4 sm:p-6">
@@ -144,6 +173,9 @@ export default function Lifecycle({ k, stats }: { k: number; stats: Stats }) {
             <div key={s.key} className="rise">
               <h2 className="mt-2 font-serif text-[clamp(1.65rem,7vw,2.6rem)] leading-[1.02]">{s.title}</h2>
               <p className="mt-2 text-[13.5px] leading-relaxed text-fog sm:text-[15px]">{s.body}</p>
+              <div className="mt-3 inline-flex rounded-full border border-white/10 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-amber">
+                {s.tag}
+              </div>
             </div>
             <div className="mt-3 border-t border-white/10 pt-3">
               <Hud stats={stats} compact />

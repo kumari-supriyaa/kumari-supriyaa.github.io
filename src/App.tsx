@@ -76,7 +76,7 @@ export default function App() {
       <div className="vignette pointer-events-none fixed inset-0" aria-hidden="true" />
       <div className="scanlines pointer-events-none fixed inset-0 opacity-70" aria-hidden="true" />
 
-      {gl && <ToolLayer engine={engine} selected={selected} onSelect={setSelected} k={k} />}
+      {gl && <ToolLayer engine={engine} selected={selected} onSelect={setSelected} active={k < 5} />}
 
       <Header k={k} />
 

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { memo, useRef, useState, type ReactNode } from 'react'
 import { education, experience, person, skillGroups, stats, thesis } from '../lib/data'
 import { useInView } from '../lib/hooks'
 import Console from './Console'
@@ -148,7 +148,7 @@ function Skills() {
         </Head>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((g, i) => (
-            <Reveal key={g.code} delay={i * 70} className={i === 4 ? 'sm:col-span-2 lg:col-span-1' : ''}>
+            <Reveal key={g.code} delay={i * 70}>
               <article className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-panel p-6 transition-colors hover:border-mint/40">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-fog">Level {String(i + 1).padStart(2, '0')}</span>
@@ -322,7 +322,7 @@ function Contact() {
   )
 }
 
-export default function Sections() {
+export default memo(function Sections() {
   return (
     <div className="pointer-events-auto relative bg-void">
       <div className="pointer-events-none absolute inset-x-0 -top-[14vh] h-[14vh] bg-gradient-to-b from-transparent to-void" aria-hidden="true" />
@@ -334,4 +334,4 @@ export default function Sections() {
       <Contact />
     </div>
   )
-}
+})

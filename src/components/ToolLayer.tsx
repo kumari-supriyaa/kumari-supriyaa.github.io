@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from 'react'
+import { memo, useEffect, useRef, type MutableRefObject } from 'react'
 import { tools } from '../lib/data'
 import type { Engine } from '../three/Engine'
 
@@ -6,11 +6,11 @@ type Props = {
   engine: MutableRefObject<Engine | null>
   selected: number | null
   onSelect: (i: number | null) => void
-  k: number
+  active: boolean
 }
 
 /** HTML labels pinned to the inner shell of the graph (positions written by the engine each frame). */
-export default function ToolLayer({ engine, selected, onSelect, k }: Props) {
+export default memo(function ToolLayer({ engine, selected, onSelect, active }: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export default function ToolLayer({ engine, selected, onSelect, k }: Props) {
   }, [engine])
 
   const t = selected !== null ? tools[selected] : null
-  const showCard = t && k < 5
+  const showCard = t && active
 
   return (
     <>
@@ -44,7 +44,6 @@ export default function ToolLayer({ engine, selected, onSelect, k }: Props) {
                   ? 'bg-amber text-void'
                   : 'bg-void/55 text-bone/90 group-hover:bg-white/10 group-hover:text-mint'
               }`}
-              style={{ transform: 'translate(8px, -50%)' }}
             >
               {tool.name}
             </span>
@@ -97,4 +96,4 @@ export default function ToolLayer({ engine, selected, onSelect, k }: Props) {
       </div>
     </>
   )
-}
+})

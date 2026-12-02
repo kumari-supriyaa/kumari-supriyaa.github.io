@@ -1,3 +1,5 @@
+import { scrollTarget, smoothTo } from './smooth'
+
 // Scroll position <-> story position.
 // k < 0  : hero (-1 at the very top, 0 when the lifecycle act starts)
 // 0..6   : the six lifecycle stages
@@ -45,20 +47,20 @@ export function stops(stageNames: readonly string[], sections: { id: string; lab
   return out.map((s) => ({ ...s, y: Math.min(s.y, max) }))
 }
 
-export function currentStop(list: Stop[]): number {
-  const y = window.scrollY + 12
+export function currentStop(list: Stop[], y0 = window.scrollY): number {
+  const y = y0 + 12
   let idx = 0
   list.forEach((s, i) => {
     if (s.y <= y) idx = i
   })
   // at the very bottom the last stop is current even if it can't reach the top
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) idx = list.length - 1
+  if (window.innerHeight + y0 >= document.documentElement.scrollHeight - 4) idx = list.length - 1
   return idx
 }
 
 export function go(dir: 1 | -1, list: Stop[]) {
-  const i = currentStop(list)
+  const i = currentStop(list, scrollTarget())
   const j = Math.max(0, Math.min(list.length - 1, i + dir))
   if (j === i) return
-  window.scrollTo({ top: list[j].y, behavior: 'smooth' })
+  smoothTo(list[j].y)
 }

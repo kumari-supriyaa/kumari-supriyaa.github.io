@@ -11,7 +11,6 @@ html {
   background: #06080d;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: var(--hdr);
-  scroll-behavior: smooth;
   overscroll-behavior-x: none;
 }
 body {
@@ -61,6 +60,12 @@ body.grabbing * {
   border: 1px solid rgba(233, 230, 222, 0.09);
 }
 
+.label-node > span {
+  transform: translate(8px, -50%);
+}
+.label-node[data-side='l'] > span {
+  transform: translate(calc(-100% - 8px), -50%);
+}
 .label-node {
   position: absolute;
   left: 0;

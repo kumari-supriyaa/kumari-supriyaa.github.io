@@ -159,6 +159,7 @@ export class Engine {
   private baseline: THREE.Line
 
   private labels: HTMLElement[] = []
+  private labelW: number[] = []
   private k = -1
   private kS = -1
   private yaw = 0.6
@@ -385,18 +386,20 @@ export class Engine {
       }) as EventListener)
     }
 
-    // touch: two-finger pinch zooms; one finger is left to scroll / swipe navigation
-    c.addEventListener(
+    // touch: two-finger pinch zooms (starting on the graph or one of its labels);
+    // one finger is left to scroll / swipe navigation
+    const onGraph = (t: EventTarget | null) => t === c || !!(t as HTMLElement | null)?.closest?.('.label-node')
+    window.addEventListener(
       'touchstart',
       (e) => {
-        if (e.touches.length === 2) {
+        if (e.touches.length === 2 && onGraph(e.target) && !document.body.classList.contains('locked')) {
           this.pinch = { d0: this.touchDist(e.touches), z0: this.zoomTarget }
           document.body.dataset.pinching = '1'
         }
       },
       { passive: true },
     )
-    c.addEventListener(
+    window.addEventListener(
       'touchmove',
       (e) => {
         if (e.touches.length === 2 && this.pinch) {
@@ -413,8 +416,8 @@ export class Engine {
         setTimeout(() => delete document.body.dataset.pinching, 350)
       }
     }
-    c.addEventListener('touchend', tend)
-    c.addEventListener('touchcancel', tend)
+    window.addEventListener('touchend', tend)
+    window.addEventListener('touchcancel', tend)
   }
 
   private touchDist(t: TouchList) {
@@ -453,6 +456,7 @@ export class Engine {
   }
 
   resize = () => {
+    this.labelW = []
     const w = window.innerWidth
     const h = window.innerHeight
     const mobile = Math.min(w, h) < 600
@@ -637,13 +641,13 @@ export class Engine {
     let cx: number, cy: number, aw: number, ah: number
     if (portrait) {
       // fit the graph into the free band between the header and the text below it
-      const top = mix(84, 66, hero)
+      const top = mix(118, 70, hero)
       const heroB = this.safeHero > 0 ? this.safeHero : H * 0.56
       const cardB = this.safeCard > 0 ? this.safeCard : H * 0.6
       const bottom = Math.max(top + H * 0.25, mix(cardB, heroB, hero) - 6)
       cx = 0.5
       cy = (top + bottom) / 2 / H
-      aw = 0.98
+      aw = 0.84
       ah = (bottom - top) / H
     } else {
       cx = mix(0.66, 0.68, hero)
@@ -676,7 +680,7 @@ export class Engine {
     this.grid.position.y = mix(-4.1, -2.6, bars)
 
     // --- labels
-    const labelA = (1 - bars) * (portrait ? sm(-0.25, 0.1, k) : 1) * (1 - sm(5.9, 6.2, k))
+    const labelA = (1 - bars) * (1 - sm(5.9, 6.2, k))
     this.root.updateMatrixWorld()
     for (let i = 0; i < this.labels.length; i++) {
       const el = this.labels[i]
@@ -687,10 +691,14 @@ export class Engine {
       const y = (-v.y * 0.5 + 0.5) * H
       const front = clamp((dist + 0.8 - depth) / 2.6, 0, 1)
       const sel = this.selected === i
-      const a = labelA * (sel ? 1 : 0.25 + 0.75 * front)
+      const a = labelA * (sel ? 1 : W < 700 ? 0.08 + 0.92 * front * front : 0.25 + 0.75 * front)
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       el.style.opacity = a.toFixed(3)
       el.style.zIndex = String(sel ? 99 : Math.round(front * 50))
+      // labels on the right half read leftwards so they never run off-screen
+      const lw = this.labelW[i] || (this.labelW[i] = (el.firstElementChild as HTMLElement | null)?.offsetWidth || 0)
+      const side = x + 10 + lw > W - 12 ? 'l' : 'r'
+      if (el.dataset.side !== side) el.dataset.side = side
       el.style.pointerEvents = a > 0.3 ? 'auto' : 'none'
     }
 

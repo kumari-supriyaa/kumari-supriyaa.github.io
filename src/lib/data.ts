@@ -135,11 +135,12 @@ export const experience = [
 ]
 
 export const skillGroups = [
-  { code: 'IAM', title: 'Security & Governance', items: ['IAM', 'Okta', 'Active Directory', 'UNIX Security', 'Risk Assessment', 'Regulatory Compliance'] },
+  { code: 'IAM', title: 'Security & Governance', items: ['IAM', 'Okta', 'Access Provisioning', 'Recertification', 'Risk Assessment', 'Regulatory Compliance'] },
+  { code: 'INFRA', title: 'Systems & Infrastructure', items: ['Active Directory', 'MS Exchange', 'Group Policy', 'UNIX Security', 'Windows NT', 'VPN Access'] },
   { code: 'BI', title: 'Business Intelligence', items: ['Power BI', 'DAX', 'Power Query', 'Data Modeling', 'Report Automation', 'KPI Reporting'] },
   { code: 'SQL', title: 'Databases & Querying', items: ['SQL Joins', 'Subqueries', 'Aggregations', 'Relational DBs', 'ETL', 'Indexing'] },
-  { code: 'OPS', title: 'Data & Tools', items: ['Excel', 'PivotTables', 'ServiceNow', 'Lotus Notes', 'Data Validation', 'Data Cleaning'] },
-  { code: 'HUM', title: 'How I work', items: ['Stakeholder communication', 'Root-cause analysis', 'SOP documentation', 'Cross-functional collaboration'] },
+  { code: 'DATA', title: 'Data & Tools', items: ['Excel', 'PivotTables', 'ServiceNow', 'Lotus Notes', 'Data Validation', 'Data Cleaning'] },
+  { code: 'TEAM', title: 'How I work', items: ['Stakeholder communication', 'Root-cause analysis', 'SOP documentation', 'UAT', 'Cross-functional collaboration'] },
 ]
 
 export const education = [
